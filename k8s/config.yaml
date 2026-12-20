@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # DB_HOST matches the Service name defined in db.yaml -- Kubernetes
+  # DNS resolves it the same way Compose resolved service names.
+  DB_HOST: "db"
+  DB_NAME: "appdb"
+  DB_USER: "appuser"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+type: Opaque
+data:
+  # IMPORTANT: this is base64 ENCODING, not encryption. Anyone with
+  # read access to this Secret can trivially decode it
+  # (echo ZGV2cGFzc3dvcmQ= | base64 -d). Real protection comes from
+  # RBAC rules controlling who can read Secrets, plus encryption at
+  # rest on the actual cluster -- not from base64 itself.
+  DB_PASSWORD: ZGV2cGFzc3dvcmQ=
